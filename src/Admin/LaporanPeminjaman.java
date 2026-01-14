@@ -47,13 +47,13 @@ public class LaporanPeminjaman extends javax.swing.JFrame {
 
         tblPeminjaman.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null, null}
+                {null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "No", "Nama Warga", "Nama Barang", "Jumlah Dipinjam", "Tanggal Pinjam", "Tanggal Dikembalikan", "Urgensi", "Status", "Tanggal Dibuat"
+                "No", "ID", "ID Peminjaman", "Nama Warga", "Nama Barang", "Jumlah Dipinjam", "Tanggal Pinjam", "Tanggal Dikembalikan", "Urgensi", "Status"
             }
         ));
         jScrollPane1.setViewportView(tblPeminjaman);
@@ -153,43 +153,47 @@ public class LaporanPeminjaman extends javax.swing.JFrame {
     }
     
     private void tampilData() {
-
-        DefaultTableModel model = (DefaultTableModel) tblPeminjaman.getModel();
+        DefaultTableModel model =
+            (DefaultTableModel) tblPeminjaman.getModel();
         model.setRowCount(0);
 
         int no = 1;
 
         try {
             String sql =
-                "SELECT p.id, w.nama_lengkap, s.nama_sarana, " +
-                "p.jumlah_dipinjam, p.tanggal_pinjam, p.tanggal_kembali, " +
-                "p.urgensi, p.status, p.tanggal_dibuat " +
-                "FROM peminjaman p " +
+                "SELECT d.id_detail, p.id AS id_peminjaman, " +
+                "w.nama_lengkap, s.nama_sarana, d.jumlah, " +
+                "p.tanggal_pinjam, p.tanggal_kembali, " +
+                "p.urgensi, d.status_detail " +
+                "FROM detail_peminjaman d " +
+                "JOIN peminjaman p ON d.id_peminjaman = p.id " +
                 "JOIN warga w ON p.id_warga = w.id " +
-                "JOIN sarana s ON p.id_sarana = s.id " +
-                "ORDER BY p.id ASC";
+                "JOIN sarana s ON d.id_sarana = s.id " +
+                "WHERE d.status_detail <> 'pending' " +
+                "ORDER BY p.tanggal_pinjam ASC";
 
             PreparedStatement ps =
                 Koneksi.getConnection().prepareStatement(sql);
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                model.addRow(new Object[]{
-                    no++,                         
+                model.addRow(new Object[] {
+                    no++,
+                    rs.getInt("id_detail"),
+                    rs.getInt("id_peminjaman"),
                     rs.getString("nama_lengkap"),
                     rs.getString("nama_sarana"),
-                    rs.getInt("jumlah_dipinjam"),
+                    rs.getInt("jumlah"),
                     rs.getDate("tanggal_pinjam"),
                     rs.getDate("tanggal_kembali"),
                     rs.getString("urgensi"),
-                    rs.getString("status"),
-                    rs.getTimestamp("tanggal_dibuat")
+                    rs.getString("status_detail")
                 });
             }
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this,
-                "Gagal menampilkan data:\n" + e.getMessage(),
+                "Gagal menampilkan laporan:\n" + e.getMessage(),
                 "Error",
                 JOptionPane.ERROR_MESSAGE);
         }

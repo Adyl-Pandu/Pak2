@@ -22,6 +22,7 @@ public class LoginForm extends javax.swing.JFrame {
     public LoginForm() {
         initComponents();
         setLocationRelativeTo(null);
+        loadImage();
     }
 
     @SuppressWarnings("unchecked")
@@ -234,6 +235,20 @@ public class LoginForm extends javax.swing.JFrame {
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> new LoginForm().setVisible(true));
     }
+    
+    private void loadImage() {
+    java.net.URL imgURL =
+        getClass().getResource("/img/Gemini_Generated_Image_4slm7o4slm7o4slm.png");
+
+    if (imgURL != null) {
+        jLabel4.setIcon(new javax.swing.ImageIcon(imgURL));
+    } else {
+        JOptionPane.showMessageDialog(this,
+            "Gambar tidak ditemukan di JAR",
+            "Error Resource", JOptionPane.ERROR_MESSAGE);
+    }
+}
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnLogin;

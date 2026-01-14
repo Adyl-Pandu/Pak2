@@ -15,7 +15,7 @@ public class PeminjamanForm extends javax.swing.JFrame {
 
     private Connection conn;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(PeminjamanForm.class.getName());
-
+    
 
     public PeminjamanForm() {
         initComponents();
@@ -23,8 +23,12 @@ public class PeminjamanForm extends javax.swing.JFrame {
         setTitle("Form Pengajuan Peminjaman Sarana RT");
 
         conn = Koneksi.getConnection(); // ✅ HARUS PALING AWAL
-
-
+        DefaultTableModel model = new DefaultTableModel(
+            new Object[]{"ID Barang", "Nama Barang", "Jumlah"},
+            0
+        );
+        tblKeranjang.setModel(model);
+        
         loadWargaComboBox();        // ✅ sekarang aman
         loadBarangComboBox();
         getData();
@@ -60,6 +64,7 @@ public class PeminjamanForm extends javax.swing.JFrame {
         jButton2 = new javax.swing.JButton();
         jScrollPane2 = new javax.swing.JScrollPane();
         tblKeranjang = new javax.swing.JTable();
+        jButton3 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
 
@@ -161,10 +166,10 @@ public class PeminjamanForm extends javax.swing.JFrame {
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
-        jButton2.setBackground(new java.awt.Color(0, 102, 255));
+        jButton2.setBackground(new java.awt.Color(255, 0, 51));
         jButton2.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
         jButton2.setForeground(new java.awt.Color(255, 255, 255));
-        jButton2.setText("Tambah Kranjang");
+        jButton2.setText("Hapus");
         jButton2.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 jButton2ActionPerformed(evt);
@@ -184,6 +189,16 @@ public class PeminjamanForm extends javax.swing.JFrame {
         ));
         jScrollPane2.setViewportView(tblKeranjang);
 
+        jButton3.setBackground(new java.awt.Color(0, 102, 255));
+        jButton3.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
+        jButton3.setForeground(new java.awt.Color(255, 255, 255));
+        jButton3.setText("Tambah Kranjang");
+        jButton3.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton3ActionPerformed(evt);
+            }
+        });
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -194,45 +209,42 @@ public class PeminjamanForm extends javax.swing.JFrame {
                     .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(layout.createSequentialGroup()
+                            .addGroup(javax.swing.GroupLayout.Alignment.CENTER, layout.createSequentialGroup()
+                                .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(cmbKeperluan, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(cmbBarang, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(cmbWarga, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(txtQuantity)
+                                    .addComponent(tglBalikin, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(tglPinjam, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                            .addGroup(javax.swing.GroupLayout.Alignment.CENTER, layout.createSequentialGroup()
+                                .addGap(0, 0, Short.MAX_VALUE)
                                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.CENTER)
-                                        .addGroup(layout.createSequentialGroup()
-                                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                                .addComponent(jLabel3)
-                                                .addComponent(jLabel4)
-                                                .addComponent(jLabel6)
-                                                .addComponent(jLabel5)
-                                                .addComponent(jLabel7)
-                                                .addComponent(jLabel2))
-                                            .addGap(183, 183, 183))
-                                        .addGroup(layout.createSequentialGroup()
-                                            .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 121, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                            .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                                            .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                                                .addComponent(cmbKeperluan, 0, 178, Short.MAX_VALUE)
-                                                .addComponent(cmbBarang, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                .addComponent(cmbWarga, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                .addComponent(txtQuantity)
-                                                .addComponent(tglBalikin, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                .addComponent(tglPinjam, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                .addGroup(layout.createSequentialGroup()
-                                                    .addGap(0, 0, Short.MAX_VALUE)
-                                                    .addComponent(jButton1)))))
-                                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 61, javax.swing.GroupLayout.PREFERRED_SIZE)
-                                        .addComponent(jLabel1)
-                                        .addGap(25, 25, 25)))
-                                .addGap(42, 42, 42))
-                            .addGroup(layout.createSequentialGroup()
-                                .addComponent(jButton2)
-                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                                    .addComponent(jLabel3)
+                                    .addComponent(jLabel4)
+                                    .addComponent(jLabel6)
+                                    .addComponent(jLabel5)
+                                    .addComponent(jLabel7)
+                                    .addComponent(jLabel2))
+                                .addGap(183, 183, 183))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                .addComponent(jButton3)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(jButton1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                    .addComponent(jButton2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 61, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jLabel1)
+                                .addGap(25, 25, 25)))
+                        .addGap(70, 70, 70)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(jLabel8)
-                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 452, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addGap(0, 0, Short.MAX_VALUE)
-                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                            .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 452, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 19, Short.MAX_VALUE)))
                 .addContainerGap())
         );
         layout.setVerticalGroup(
@@ -240,13 +252,9 @@ public class PeminjamanForm extends javax.swing.JFrame {
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
-                        .addComponent(jLabel8)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 375, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addGroup(layout.createSequentialGroup()
+                        .addGap(26, 26, 26)
                         .addComponent(jLabel1)
                         .addGap(25, 25, 25)
                         .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
@@ -277,11 +285,18 @@ public class PeminjamanForm extends javax.swing.JFrame {
                             .addComponent(jButton1)
                             .addComponent(jButton4))
                         .addGap(18, 18, 18)
-                        .addComponent(jButton2)
-                        .addGap(31, 31, 31)))
-                .addGap(18, 18, 18)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 258, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(175, Short.MAX_VALUE))
+                        .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                            .addComponent(jButton2)
+                            .addComponent(jButton3))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(layout.createSequentialGroup()
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 30, Short.MAX_VALUE)
+                        .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 258, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(18, 18, 18)
+                        .addComponent(jLabel8)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 375, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(163, 163, 163))))
         );
 
         pack();
@@ -311,6 +326,18 @@ public class PeminjamanForm extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton4ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+     int row = tblKeranjang.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih barang yang mau dihapus!");
+            return;
+        }
+
+        DefaultTableModel model =
+            (DefaultTableModel) tblKeranjang.getModel();
+        model.removeRow(row);
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
         BarangItem barang = (BarangItem) cmbBarang.getSelectedItem();
 
         if (barang == null || txtQuantity.getText().isEmpty()) {
@@ -330,8 +357,7 @@ public class PeminjamanForm extends javax.swing.JFrame {
         });
 
         txtQuantity.setText("");
-
-    }//GEN-LAST:event_jButton2ActionPerformed
+    }//GEN-LAST:event_jButton3ActionPerformed
     
     private void getData() {
         DefaultTableModel model = (DefaultTableModel) tblBarang.getModel();
@@ -360,44 +386,19 @@ public class PeminjamanForm extends javax.swing.JFrame {
         }
     }
     
-    private boolean ajukanPeminjaman() {
-
-        // 🔍 VALIDASI BARANG
-        if (cmbBarang.getSelectedItem() == null) {
-            JOptionPane.showMessageDialog(this, "Pilih barang terlebih dahulu!");
-            return false;
-        }
-
-        // 🔍 VALIDASI WARGA
+    private boolean ajukanPeminjaman() 
+{
         if (cmbWarga.getSelectedItem() == null) {
             JOptionPane.showMessageDialog(this, "Pilih warga terlebih dahulu!");
             return false;
         }
 
-        // 🔥 AMBIL DATA DARI COMBOBOX (OBJECT)
-        BarangItem barang = (BarangItem) cmbBarang.getSelectedItem();
-        WargaItem warga = (WargaItem) cmbWarga.getSelectedItem();
-
-        int idBarang = barang.getId();
-        int idWarga = warga.getId();
-
-        // 🔢 VALIDASI JUMLAH
-        String qtyText = txtQuantity.getText().trim();
-        if (qtyText.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Masukkan jumlah yang ingin dipinjam!");
+        // 🔍 VALIDASI KERANJANG
+        if (tblKeranjang.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this, "Keranjang masih kosong!");
             return false;
         }
 
-        int jumlah;
-        try {
-            jumlah = Integer.parseInt(qtyText);
-            if (jumlah <= 0) throw new Exception();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Jumlah harus angka positif!");
-            return false;
-        }
-
-        // 📅 VALIDASI TANGGAL
         Date datePinjam = tglPinjam.getDate();
         Date dateKembali = tglBalikin.getDate();
 
@@ -412,44 +413,83 @@ public class PeminjamanForm extends javax.swing.JFrame {
             return false;
         }
 
-        // 📝 URGENSI / KEPERLUAN
-        String urgensi = cmbKeperluan.getSelectedItem().toString();
-        if (urgensi == null || urgensi.isEmpty()) {
-            urgensi = "Acara RT / Hajatan";
-        }
+        String urgensi = cmbKeperluan.getSelectedItem() != null
+                ? cmbKeperluan.getSelectedItem().toString()
+                : "Acara RT / Hajatan";
+
+        WargaItem warga = (WargaItem) cmbWarga.getSelectedItem();
+        int idWarga = warga.getId();
 
         try (Connection conn = Koneksi.getConnection()) {
 
-            // 🔍 CEK STOK BARANG
-            String cek = "SELECT jumlah_tersedia FROM sarana WHERE id=?";
-            PreparedStatement psCek = conn.prepareStatement(cek);
-            psCek.setInt(1, idBarang);
-            ResultSet rs = psCek.executeQuery();
+            conn.setAutoCommit(false); // 🔥 TRANSAKSI
 
-            if (rs.next()) {
-                int tersedia = rs.getInt("jumlah_tersedia");
-                if (tersedia < jumlah) {
-                    JOptionPane.showMessageDialog(this,
-                        "Stok tidak cukup!\nTersedia: " + tersedia);
-                    return false;
+            // ===============================
+            // 1️⃣ SIMPAN PEMINJAMAN (HEADER)
+            // ===============================
+            String sqlHeader =
+                "INSERT INTO peminjaman " +
+                "(id_warga, tanggal_pinjam, tanggal_kembali, urgensi, status) " +
+                "VALUES (?, ?, ?, ?, 'pending')";
+
+            PreparedStatement psHeader =
+                conn.prepareStatement(sqlHeader, Statement.RETURN_GENERATED_KEYS);
+
+            psHeader.setInt(1, idWarga);
+            psHeader.setDate(2, new java.sql.Date(datePinjam.getTime()));
+            psHeader.setDate(3, new java.sql.Date(dateKembali.getTime()));
+            psHeader.setString(4, urgensi);
+
+            psHeader.executeUpdate();
+
+            ResultSet rs = psHeader.getGeneratedKeys();
+            rs.next();
+            int idPeminjaman = rs.getInt(1);
+
+            // ===============================
+            // 2️⃣ SIMPAN DETAIL BARANG
+            // ===============================
+            DefaultTableModel model =
+                (DefaultTableModel) tblKeranjang.getModel();
+
+            for (int i = 0; i < model.getRowCount(); i++) {
+
+                int idSarana = (int) model.getValueAt(i, 0);
+                int jumlah = (int) model.getValueAt(i, 2);
+
+                // 🔍 CEK STOK
+                String cek = "SELECT jumlah_tersedia FROM sarana WHERE id=?";
+                PreparedStatement psCek = conn.prepareStatement(cek);
+                psCek.setInt(1, idSarana);
+                ResultSet rsCek = psCek.executeQuery();
+
+                if (rsCek.next()) {
+                    int tersedia = rsCek.getInt("jumlah_tersedia");
+                    if (tersedia < jumlah) {
+                        conn.rollback();
+                        JOptionPane.showMessageDialog(this,
+                            "Stok tidak cukup!\nID Sarana: " + idSarana +
+                            "\nTersedia: " + tersedia);
+                        return false;
+                    }
                 }
+
+                String sqlDetail =
+                    "INSERT INTO detail_peminjaman " +
+                    "(id_peminjaman, id_sarana, jumlah, status_detail) " +
+                    "VALUES (?,?,?, 'pending')";
+
+
+                PreparedStatement psDetail =
+                    conn.prepareStatement(sqlDetail);
+
+                psDetail.setInt(1, idPeminjaman);
+                psDetail.setInt(2, idSarana);
+                psDetail.setInt(3, jumlah);
+                psDetail.executeUpdate();
             }
 
-            // 💾 SIMPAN PEMINJAMAN
-            String sql =
-                "INSERT INTO peminjaman " +
-                "(id_warga, id_sarana, jumlah_dipinjam, tanggal_pinjam, tanggal_kembali, urgensi, status) " +
-                "VALUES (?, ?, ?, ?, ?, ?, 'pending')";
-
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setInt(1, idWarga);   // 🔥 DARI COMBOBOX WARGA
-            ps.setInt(2, idBarang);
-            ps.setInt(3, jumlah);
-            ps.setDate(4, new java.sql.Date(datePinjam.getTime()));
-            ps.setDate(5, new java.sql.Date(dateKembali.getTime()));
-            ps.setString(6, urgensi);
-
-            ps.executeUpdate();
+            conn.commit();
 
             JOptionPane.showMessageDialog(this,
                 "Pengajuan peminjaman berhasil!",
@@ -457,8 +497,10 @@ public class PeminjamanForm extends javax.swing.JFrame {
                 JOptionPane.INFORMATION_MESSAGE
             );
 
-            this.dispose();
+            resetForm();
+
             return true;
+
 
         } catch (SQLException e) {
             JOptionPane.showMessageDialog(this,
@@ -469,7 +511,6 @@ public class PeminjamanForm extends javax.swing.JFrame {
 
         return false;
     }
-
     
     private void loadBarangComboBox() {
         String sql = "SELECT id, kode_barang, nama_sarana, jumlah_tersedia "
@@ -545,6 +586,21 @@ public class PeminjamanForm extends javax.swing.JFrame {
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(() -> new PeminjamanForm().setVisible(true));
     }
+    
+    private void resetForm() {
+    // Kosongkan keranjang
+        DefaultTableModel model =
+            (DefaultTableModel) tblKeranjang.getModel();
+        model.setRowCount(0);
+
+        // Reset input
+        cmbWarga.setSelectedIndex(-1);
+        cmbBarang.setSelectedIndex(-1);
+        txtQuantity.setText("");
+        tglPinjam.setDate(null);
+        tglBalikin.setDate(null);
+        cmbKeperluan.setSelectedIndex(0);
+    }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JComboBox<BarangItem> cmbBarang;
@@ -552,6 +608,7 @@ public class PeminjamanForm extends javax.swing.JFrame {
     private javax.swing.JComboBox<WargaItem> cmbWarga;
     private javax.swing.JButton jButton1;
     private javax.swing.JButton jButton2;
+    private javax.swing.JButton jButton3;
     private javax.swing.JButton jButton4;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
@@ -583,15 +640,15 @@ class BarangItem {
         this.nama = nama;
     }
 
-    public int getId() {
-        return id;
-    }
+    public int getId() { return id; }
+    public String getNama() { return nama; }
 
     @Override
     public String toString() {
-        return nama;
+        return nama; // tampil di ComboBox
     }
 }
+
 
 class WargaItem {
     private int id;
@@ -611,4 +668,6 @@ class WargaItem {
         return nama;
     }
 }
+
+
 

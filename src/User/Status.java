@@ -107,22 +107,27 @@ public class Status extends javax.swing.JFrame {
     }
     
     private void tampilHistory() {
-        DefaultTableModel model = (DefaultTableModel) tblStatus.getModel();
+        DefaultTableModel model =
+            (DefaultTableModel) tblStatus.getModel();
         model.setRowCount(0);
 
         int idWarga = UserSession.getInstance().getIdWarga();
 
         if (idWarga == 0) {
-            JOptionPane.showMessageDialog(this, "Session tidak ditemukan, silakan login ulang!");
+            JOptionPane.showMessageDialog(this,
+                "Session tidak ditemukan, silakan login ulang!");
             return;
         }
 
         try {
             String sql =
-                "SELECT p.id, s.nama_sarana, p.jumlah_dipinjam, " +
-                "p.tanggal_pinjam, p.tanggal_kembali, p.urgensi, p.status " +
+                "SELECT p.id AS id_peminjaman, " +
+                "s.nama_sarana, d.jumlah, " +
+                "p.urgensi, p.tanggal_pinjam, p.tanggal_kembali, " +
+                "d.status_detail " +                  // 🔥 STATUS BENAR
                 "FROM peminjaman p " +
-                "JOIN sarana s ON p.id_sarana = s.id " +
+                "JOIN detail_peminjaman d ON d.id_peminjaman = p.id " +
+                "JOIN sarana s ON d.id_sarana = s.id " +
                 "WHERE p.id_warga = ? " +
                 "ORDER BY p.tanggal_dibuat DESC";
 
@@ -132,25 +137,24 @@ public class Status extends javax.swing.JFrame {
             ResultSet rs = ps.executeQuery();
 
             while (rs.next()) {
-                model.addRow(new Object[]{
-                    rs.getInt("id"),
-                    rs.getString("nama_sarana"),
-                    rs.getInt("jumlah_dipinjam"),
-                    rs.getString("urgensi"),
-                    rs.getDate("tanggal_pinjam"),
-                    rs.getDate("tanggal_kembali"),
-                    rs.getString("status")
+                model.addRow(new Object[] {
+                    rs.getInt("id_peminjaman"),      // 0 ID (hidden)
+                    rs.getString("nama_sarana"),     // 1 Barang
+                    rs.getInt("jumlah"),             // 2 Qty
+                    rs.getString("urgensi"),         // 3 Keperluan
+                    rs.getDate("tanggal_pinjam"),    // 4
+                    rs.getDate("tanggal_kembali"),   // 5
+                    rs.getString("status_detail")    // 🔥 STATUS BARANG
                 });
             }
 
         } catch (Exception e) {
             JOptionPane.showMessageDialog(this,
-                "Gagal menampilkan history peminjaman: " + e.getMessage());
+                "Gagal menampilkan history peminjaman:\n" + e.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE);
         }
-    }
-
-
-
+    } 
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

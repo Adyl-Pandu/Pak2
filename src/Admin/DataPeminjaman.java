@@ -6,6 +6,7 @@ package Admin;
 
 
 import Config.Koneksi;
+import java.sql.SQLException;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -17,6 +18,8 @@ import java.util.logging.Logger;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 public class DataPeminjaman extends javax.swing.JFrame {
+    private int selectedIdSarana;
+    private java.sql.Date selectedTanggalPinjam;
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(DataPeminjaman.class.getName());
 
@@ -26,18 +29,7 @@ public class DataPeminjaman extends javax.swing.JFrame {
         initComponents();
         conn = Koneksi.getConnection(); // SAMA PERSIS
         tampilData();
-
-            for (int i = 0; i < tblPeminjaman.getColumnCount(); i++) {
-                System.out.println(
-                    "Index " + i + " = " + tblPeminjaman.getColumnName(i)
-
-            );
-        }
-        tblPeminjaman.getColumnModel().getColumn(0).setMinWidth(0);
-        tblPeminjaman.getColumnModel().getColumn(0).setMaxWidth(0);
-        tblPeminjaman.getColumnModel().getColumn(0).setWidth(0);
-
-
+        hideKolomId();
     }
 
     
@@ -113,15 +105,23 @@ public class DataPeminjaman extends javax.swing.JFrame {
 
         tblPeminjaman.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null, null}
+                {null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "No", "Nama Warga ", "Barang Yang Ingin Dipinjam", "Quantity", "Keperluan", "Dari Tanggal", "Sampai Taggal", "Status"
+                "No", "Nama Warga ", "Barang Yang Ingin Dipinjam", "Quantity", "Keperluan", "Dari Tanggal", "Sampai Taggal", "Status", "id_sarana", "id_peminjaman"
             }
-        ));
+        ) {
+            boolean[] canEdit = new boolean [] {
+                true, true, true, true, true, true, true, true, false, true
+            };
+
+            public boolean isCellEditable(int rowIndex, int columnIndex) {
+                return canEdit [columnIndex];
+            }
+        });
         tblPeminjaman.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 tblPeminjamanMouseClicked(evt);
@@ -169,14 +169,14 @@ public class DataPeminjaman extends javax.swing.JFrame {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(jLabel1)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addGap(345, 345, 345)
                         .addComponent(jButton1)
                         .addGap(18, 18, 18)
                         .addComponent(btnHitung))
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 755, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 743, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(txtNama)
@@ -229,139 +229,147 @@ public class DataPeminjaman extends javax.swing.JFrame {
 
     private void tblPeminjamanMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblPeminjamanMouseClicked
         int selectedRow = tblPeminjaman.getSelectedRow();
+        if (selectedRow == -1) return;
 
-        if (selectedRow != -1) {
+        selectedIdSarana =
+            Integer.parseInt(tblPeminjaman.getValueAt(selectedRow, 8).toString());
 
-            int id = Integer.parseInt(tblPeminjaman.getValueAt(selectedRow, 0).toString()); // 🔥 ID ASLI
-            String nama_lengkap = tblPeminjaman.getValueAt(selectedRow, 1).toString();
-            String barang = tblPeminjaman.getValueAt(selectedRow, 2).toString();
-            String qty = tblPeminjaman.getValueAt(selectedRow, 3).toString();
-            String keperluan = tblPeminjaman.getValueAt(selectedRow, 4).toString();
-            String dari_tanggal = tblPeminjaman.getValueAt(selectedRow, 5).toString();
-            String sampai_tanggal = tblPeminjaman.getValueAt(selectedRow, 6).toString();
+        selectedTanggalPinjam =
+            (java.sql.Date) tblPeminjaman.getValueAt(selectedRow, 5);  
 
-            txtNama.setText(nama_lengkap);
-            txtBarang.setText(barang);
-            txtQuantity.setText(qty);
-            txtKeperluan.setText(keperluan);
-            txtDariTgl.setText(dari_tanggal);
-            txtSampaiTgl.setText(sampai_tanggal);
-
-            System.out.println("ID DIPILIH = " + id);
-        }
+        // 🖥️ TAMPILKAN KE FORM (opsional)
+        txtNama.setText(tblPeminjaman.getValueAt(selectedRow, 1).toString());
+        txtBarang.setText(tblPeminjaman.getValueAt(selectedRow, 2).toString());
+        txtQuantity.setText(tblPeminjaman.getValueAt(selectedRow, 3).toString());
+        txtKeperluan.setText(tblPeminjaman.getValueAt(selectedRow, 4).toString());
+        txtDariTgl.setText(selectedTanggalPinjam.toString());
+        txtSampaiTgl.setText(tblPeminjaman.getValueAt(selectedRow, 6).toString());
 
         btnUpdate.setEnabled(true);
+        btnHitung.setEnabled(true);
+
     }//GEN-LAST:event_tblPeminjamanMouseClicked
 
     private void btnHitungActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHitungActionPerformed
-       new HasilWP().setVisible(true);
-       this.dispose();
+       if (selectedIdSarana == 0 || selectedTanggalPinjam == null) {
+            JOptionPane.showMessageDialog(this,
+                "Pilih data peminjaman terlebih dahulu!");
+            return;
+        }
+        HasilWP wp = new HasilWP(selectedIdSarana, selectedTanggalPinjam);
+        wp.setVisible(true);
     }//GEN-LAST:event_btnHitungActionPerformed
 
 
     private void btnUpdateActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUpdateActionPerformed
+        
         int selectedRow = tblPeminjaman.getSelectedRow();
         if (selectedRow == -1) {
             JOptionPane.showMessageDialog(this,
-                "Pilih data peminjaman terlebih dahulu!",
+                "Pilih data terlebih dahulu!",
                 "Peringatan",
                 JOptionPane.WARNING_MESSAGE);
             return;
         }
 
-        int idPeminjaman = Integer.parseInt(
-            tblPeminjaman.getValueAt(selectedRow, 0).toString()
-        );
-
-        String statusLama = tblPeminjaman.getValueAt(selectedRow, 7).toString();
-        String statusBaru = cmbStatus.getSelectedItem().toString();
-
-        Connection conn = null;
-
-        try {
-            conn = Koneksi.getConnection();
+        try (Connection conn = Koneksi.getConnection()) {
             conn.setAutoCommit(false);
 
-            // 🔒 VALIDASI ALUR STATUS
-            if (statusLama.equals("pending") &&
-               !(statusBaru.equals("disetujui") || statusBaru.equals("ditolak"))) {
-                throw new Exception("Status tidak valid!");
+            int idSarana =
+                Integer.parseInt(tblPeminjaman.getValueAt(selectedRow, 8).toString());
+
+            int idPeminjaman =
+                Integer.parseInt(tblPeminjaman.getValueAt(selectedRow, 9).toString());
+
+            String statusLama =
+                tblPeminjaman.getValueAt(selectedRow, 7).toString().toLowerCase();
+
+            String statusBaru =
+                cmbStatus.getSelectedItem().toString().toLowerCase();
+
+
+            switch (statusLama) {
+                case "pending":
+                    if (!statusBaru.equals("disetujui") && !statusBaru.equals("ditolak")) {
+                        throw new Exception("Pending hanya bisa Disetujui / Ditolak");
+                    }
+                    break;
+
+                case "disetujui":
+                    if (!statusBaru.equals("dipinjam")) {
+                        throw new Exception("Disetujui harus menjadi Dipinjam");
+                    }
+                    break;
+
+                case "dipinjam":
+                    if (!statusBaru.equals("dikembalikan")) {
+                        throw new Exception("Dipinjam harus menjadi Dikembalikan");
+                    }
+                    break;
+
+                default:
+                    throw new Exception("Status tidak valid");
             }
 
-            if (statusLama.equals("disetujui") && !statusBaru.equals("dipinjam")) {
-                throw new Exception("Harus menjadi DIPINJAM!");
+
+            String sqlUpdateDetail =
+                "UPDATE detail_peminjaman " +
+                "SET status_detail = ? " +
+                "WHERE id_peminjaman = ? AND id_sarana = ?";
+
+            try (PreparedStatement ps = conn.prepareStatement(sqlUpdateDetail)) {
+                ps.setString(1, statusBaru);
+                ps.setInt(2, idPeminjaman);
+                ps.setInt(3, idSarana);
+                ps.executeUpdate();
             }
 
-            if (statusLama.equals("dipinjam") && !statusBaru.equals("dikembalikan")) {
-                throw new Exception("Harus menjadi DIKEMBALIKAN!");
-            }
-
-            // 1️⃣ UPDATE STATUS
-            String sqlUpdateStatus =
-                "UPDATE peminjaman SET status=?, tanggal_kembali=NOW() WHERE id=?";
-            PreparedStatement psStatus =
-                conn.prepareStatement(sqlUpdateStatus);
-
-            psStatus.setString(1, statusBaru);
-            psStatus.setInt(2, idPeminjaman);
-            psStatus.executeUpdate();
-
-            // 2️⃣ JIKA DISETUJUI → KURANGI STOK
             if (statusBaru.equals("disetujui")) {
 
-                String sqlKurangStok =
-                    "UPDATE sarana s " +
-                    "JOIN peminjaman p ON p.id_sarana = s.id " +
-                    "SET s.jumlah_tersedia = s.jumlah_tersedia - p.jumlah_dipinjam " +
-                    "WHERE p.id = ? AND s.jumlah_tersedia >= p.jumlah_dipinjam";
+                String sqlKurang =
+                    "UPDATE sarana SET jumlah_tersedia = jumlah_tersedia - (" +
+                    "SELECT jumlah FROM detail_peminjaman " +
+                    "WHERE id_peminjaman = ? AND id_sarana = ?" +
+                    ") WHERE id = ?";
 
-                PreparedStatement psKurang =
-                    conn.prepareStatement(sqlKurangStok);
-                psKurang.setInt(1, idPeminjaman);
+                try (PreparedStatement ps = conn.prepareStatement(sqlKurang)) {
+                    ps.setInt(1, idPeminjaman);
+                    ps.setInt(2, idSarana);
+                    ps.setInt(3, idSarana);
+                    ps.executeUpdate();
+                }
 
-                if (psKurang.executeUpdate() == 0) {
-                    throw new Exception("Stok sarana tidak mencukupi!");
+            } else if (statusBaru.equals("dikembalikan")) {
+
+                String sqlTambah =
+                    "UPDATE sarana SET jumlah_tersedia = jumlah_tersedia + (" +
+                    "SELECT jumlah FROM detail_peminjaman " +
+                    "WHERE id_peminjaman = ? AND id_sarana = ?" +
+                    ") WHERE id = ?";
+
+                try (PreparedStatement ps = conn.prepareStatement(sqlTambah)) {
+                    ps.setInt(1, idPeminjaman);
+                    ps.setInt(2, idSarana);
+                    ps.setInt(3, idSarana);
+                    ps.executeUpdate();
                 }
             }
-
-            // 3️⃣ JIKA DIKEMBALIKAN → TAMBAH STOK
-            if (statusBaru.equals("dikembalikan")) {
-
-                String sqlTambahStok =
-                    "UPDATE sarana s " +
-                    "JOIN peminjaman p ON p.id_sarana = s.id " +
-                    "SET s.jumlah_tersedia = s.jumlah_tersedia + p.jumlah_dipinjam " +
-                    "WHERE p.id = ?";
-
-                PreparedStatement psTambah =
-                    conn.prepareStatement(sqlTambahStok);
-                psTambah.setInt(1, idPeminjaman);
-                psTambah.executeUpdate();
-            }
-
+            
+            updateStatusPeminjaman(conn, idPeminjaman);
             conn.commit();
 
             JOptionPane.showMessageDialog(this,
-                "Status peminjaman berhasil diperbarui!");
+                "Status barang berhasil diperbarui!");
 
             tampilData();
+            hideKolomId();
             resetForm();
 
         } catch (Exception e) {
-
-            try {
-                if (conn != null) conn.rollback();
-            } catch (Exception ex) {}
-
             JOptionPane.showMessageDialog(this,
-                e.getMessage(),
+                "Terjadi kesalahan:\n" + e.getMessage(),
                 "Error",
                 JOptionPane.ERROR_MESSAGE);
-
-        } finally {
-            try {
-                if (conn != null) conn.setAutoCommit(true);
-            } catch (Exception e) {}
         }
     }//GEN-LAST:event_btnUpdateActionPerformed
 
@@ -375,36 +383,49 @@ public class DataPeminjaman extends javax.swing.JFrame {
         java.awt.EventQueue.invokeLater(() -> new DataPeminjaman().setVisible(true));
     }
     
-    private void tampilData() {
+    private void tampilData() 
+{
 
-       DefaultTableModel model = (DefaultTableModel) tblPeminjaman.getModel();
+        DefaultTableModel model =
+            (DefaultTableModel) tblPeminjaman.getModel();
         model.setRowCount(0);
 
         try {
             String sql =
-                "SELECT p.id, w.nama_lengkap, s.nama_sarana, p.jumlah_dipinjam, " +
-                "p.urgensi, p.tanggal_pinjam, p.tanggal_kembali, p.status " +
+                "SELECT p.id AS id, " +
+                "w.nama_lengkap, " +
+                "s.nama_sarana, " +
+                "d.jumlah, " +
+                "p.urgensi, " +
+                "p.tanggal_pinjam, " +
+                "p.tanggal_kembali, " +
+                "d.status_detail, " +          // 🔥 AMBIL STATUS DETAIL
+                "s.id AS id_sarana " +
                 "FROM peminjaman p " +
                 "JOIN warga w ON p.id_warga = w.id " +
-                "JOIN sarana s ON p.id_sarana = s.id " +
-                "WHERE p.status = 'pending'";
-
+                "JOIN detail_peminjaman d ON d.id_peminjaman = p.id " +
+                "JOIN sarana s ON d.id_sarana = s.id " +
+                "WHERE d.status_detail = 'pending' " + // 🔥 FILTER PER BARANG
+                "ORDER BY p.id DESC";
 
             Statement st = conn.createStatement();
             ResultSet rs = st.executeQuery(sql);
-            int no = 1;
 
-           while (rs.next()) {
+            int no = 1;
+            while (rs.next()) {
                 model.addRow(new Object[]{
-                    rs.getInt("id"),          // ⬅️ ID (TERSEMBUNYI)
-                    rs.getString("nama_lengkap"),
-                    rs.getString("nama_sarana"),
-                    rs.getInt("jumlah_dipinjam"),
-                    rs.getString("urgensi"),
-                    rs.getDate("tanggal_pinjam"),
-                    rs.getDate("tanggal_kembali"),
-                    rs.getString("status")
+                    no++,                              // 0 NO
+                    rs.getString("nama_lengkap"),      // 1
+                    rs.getString("nama_sarana"),       // 2
+                    rs.getInt("jumlah"),               // 3
+                    rs.getString("urgensi"),           // 4
+                    rs.getDate("tanggal_pinjam"),      // 5
+                    rs.getDate("tanggal_kembali"),     // 6
+                    rs.getString("status_detail"),     // 7 STATUS BARANG
+                    rs.getInt("id_sarana"),             // 8 ID SARANA
+                    rs.getInt("id")                     // 🔥 9 ID PEMINJAMAN (HIDDEN)
                 });
+
             }
 
         } catch (Exception e) {
@@ -415,6 +436,65 @@ public class DataPeminjaman extends javax.swing.JFrame {
             );
         }
     }
+    
+    private void updateStatusPeminjaman(Connection conn, int idPeminjaman) 
+{
+        try {
+            String sql =
+                "SELECT " +
+                "SUM(status_detail = 'pending') AS pending, " +
+                "SUM(status_detail IN ('disetujui','dipinjam')) AS aktif, " +
+                "SUM(status_detail = 'dikembalikan') AS kembali, " +
+                "COUNT(*) AS total " +
+                "FROM detail_peminjaman WHERE id_peminjaman = ?";
+
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, idPeminjaman);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+
+                int pending = rs.getInt("pending");
+                int aktif = rs.getInt("aktif");
+                int kembali = rs.getInt("kembali");
+                int total = rs.getInt("total");
+
+                String statusHeader;
+
+                if (kembali == total) {
+                    statusHeader = "selesai";
+                } else if (aktif > 0) {
+                    statusHeader = "aktif";
+                } else if (pending == total) {
+                    statusHeader = "pending";
+                } else {
+                    statusHeader = "dibatalkan";
+                }
+
+                PreparedStatement up =
+                    conn.prepareStatement(
+                        "UPDATE peminjaman SET status=? WHERE id=?");
+                up.setString(1, statusHeader);
+                up.setInt(2, idPeminjaman);
+                up.executeUpdate();
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                "Gagal update status peminjaman", e);
+        }
+} 
+    
+    private void hideKolomId() 
+{
+        tblPeminjaman.getColumnModel().getColumn(8).setMinWidth(0);
+        tblPeminjaman.getColumnModel().getColumn(8).setMaxWidth(0);
+        tblPeminjaman.getColumnModel().getColumn(8).setWidth(0);
+
+        tblPeminjaman.getColumnModel().getColumn(9).setMinWidth(0);
+        tblPeminjaman.getColumnModel().getColumn(9).setMaxWidth(0);
+        tblPeminjaman.getColumnModel().getColumn(9).setWidth(0);
+} 
     
     
     private void resetForm() {

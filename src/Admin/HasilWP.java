@@ -5,6 +5,7 @@
 package Admin;
 import Config.Koneksi;
 import java.sql.Connection;
+import java.sql.SQLException;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.Arrays;
@@ -20,14 +21,33 @@ import javax.swing.table.DefaultTableModel;
  * @author elhannnn
  */
 public class HasilWP extends javax.swing.JFrame {
-    
+    private int idSaranaAktif;
+    private java.sql.Date tanggalPinjam;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(HasilWP.class.getName());
+    
 
     private Connection conn;
 
     public HasilWP() {
         initComponents();
         conn = Koneksi.getConnection();
+        tampilData();
+    }
+    
+    public HasilWP(int idSarana, java.sql.Date tanggalPinjam) {
+        if (idSarana <= 0 || tanggalPinjam == null) {
+            throw new IllegalArgumentException(
+                "Sarana dan tanggal pinjam wajib diisi"
+            );
+        }
+
+        initComponents();
+
+        this.idSaranaAktif = idSarana;
+        this.tanggalPinjam = tanggalPinjam;
+
+        conn = Koneksi.getConnection();
+
         tampilData();
     }
 
@@ -150,11 +170,11 @@ public class HasilWP extends javax.swing.JFrame {
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel1)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(btnHitung)
-                        .addComponent(btnKembali)))
+                        .addComponent(btnKembali))
+                    .addComponent(jLabel1))
                 .addGap(18, 18, 18)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
@@ -182,12 +202,12 @@ public class HasilWP extends javax.swing.JFrame {
         if (confirm != JOptionPane.YES_OPTION) return;
 
         hitungWP();          // 1️⃣ hitung + sorting
-        autoApproveTop1();   // 2️⃣ setujui ranking 1
+        autoDecisionWP();   // 2️⃣ setujui ranking 1
         tampilData();        // 3️⃣ refresh table
     }//GEN-LAST:event_btnHitungActionPerformed
 
     private void btnKembaliActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnKembaliActionPerformed
-        new HomeForm().setVisible(true);
+        new DataPeminjaman().setVisible(true);
         this.dispose();
     }//GEN-LAST:event_btnKembaliActionPerformed
 
@@ -197,14 +217,8 @@ public class HasilWP extends javax.swing.JFrame {
         java.awt.EventQueue.invokeLater(() -> new HasilWP().setVisible(true));
     }
     
-    private void autoApproveTop1() {
-
+    private void autoDecisionWP() {
         if (tblWP.getRowCount() == 0) return;
-
-        // Ambil ID peminjaman dari baris TERATAS
-        int idPeminjaman = Integer.parseInt(
-            tblWP.getValueAt(0, 0).toString() // kolom ID
-        );
 
         Connection conn = null;
 
@@ -212,41 +226,118 @@ public class HasilWP extends javax.swing.JFrame {
             conn = Koneksi.getConnection();
             conn.setAutoCommit(false);
 
-            // 1️⃣ Update status jadi disetujui
-            String sqlUpdate =
-                "UPDATE peminjaman SET status='disetujui' WHERE id=?";
-            PreparedStatement ps1 = conn.prepareStatement(sqlUpdate);
-            ps1.setInt(1, idPeminjaman);
-            ps1.executeUpdate();
+            // ==========================
+            // 1️⃣ AMBIL PEMENANG (WP TERBESAR)
+            // ==========================
+            int idPeminjamanMenang = Integer.parseInt(
+                tblWP.getValueAt(0, 0).toString()
+            );
 
-            // 2️⃣ Kurangi stok sarana
-            String sqlStok =
+            double nilaiWPMenang = Double.parseDouble(
+                tblWP.getValueAt(0, tblWP.getColumnCount() - 1).toString()
+            );
+
+            // ==========================
+            // 2️⃣ INSERT PEMENANG → HASIL_WP
+            // ==========================
+            String insertApprove =
+                "INSERT INTO hasil_wp (id_detail, nilai_wp, status) " +
+                "SELECT d.id_detail, ?, 'disetujui' " +
+                "FROM detail_peminjaman d " +
+                "WHERE d.id_peminjaman = ? " +
+                "AND d.id_sarana = ? " +
+                "ON DUPLICATE KEY UPDATE " +
+                "nilai_wp = VALUES(nilai_wp), " +
+                "status = 'disetujui'";
+
+            PreparedStatement psApprove = conn.prepareStatement(insertApprove);
+            psApprove.setDouble(1, nilaiWPMenang);
+            psApprove.setInt(2, idPeminjamanMenang);
+            psApprove.setInt(3, idSaranaAktif);
+            psApprove.executeUpdate();
+
+            // ==========================
+            // 3️⃣ INSERT YANG KALAH → HASIL_WP
+            // ==========================
+            String insertReject =
+                "INSERT INTO hasil_wp (id_detail, nilai_wp, status) " +
+                "SELECT d.id_detail, 0, 'ditolak' " +
+                "FROM detail_peminjaman d " +
+                "WHERE d.id_peminjaman <> ? " +
+                "AND d.id_sarana = ? " +
+                "ON DUPLICATE KEY UPDATE " +
+                "status = 'ditolak'";
+
+            PreparedStatement psReject = conn.prepareStatement(insertReject);
+            psReject.setInt(1, idPeminjamanMenang);
+            psReject.setInt(2, idSaranaAktif);
+            psReject.executeUpdate();
+
+            // ==========================
+            // 4️⃣ SINKRON STATUS → DETAIL_PEMINJAMAN
+            // ==========================
+            String syncDetail =
+                "UPDATE detail_peminjaman d " +
+                "JOIN hasil_wp h ON h.id_detail = d.id_detail " +
+                "SET d.status_detail = h.status " +
+                "WHERE d.id_sarana = ?";
+
+            PreparedStatement psSyncDetail = conn.prepareStatement(syncDetail);
+            psSyncDetail.setInt(1, idSaranaAktif);
+            psSyncDetail.executeUpdate();
+
+            // ==========================
+            // 5️⃣ KURANGI STOK (YANG DISETUJUI SAJA)
+            // ==========================
+            String kurangiStok =
                 "UPDATE sarana s " +
-                "JOIN peminjaman p ON p.id_sarana = s.id " +
-                "SET s.jumlah_tersedia = s.jumlah_tersedia - p.jumlah_dipinjam " +
-                "WHERE p.id = ? AND s.jumlah_tersedia >= p.jumlah_dipinjam";
+                "JOIN detail_peminjaman d ON d.id_sarana = s.id " +
+                "SET s.jumlah_tersedia = s.jumlah_tersedia - d.jumlah " +
+                "WHERE d.id_sarana = ? " +
+                "AND d.status_detail = 'disetujui' " +
+                "AND s.jumlah_tersedia >= d.jumlah";
 
-            PreparedStatement ps2 = conn.prepareStatement(sqlStok);
-            ps2.setInt(1, idPeminjaman);
+            PreparedStatement psStok = conn.prepareStatement(kurangiStok);
+            psStok.setInt(1, idSaranaAktif);
 
-            if (ps2.executeUpdate() == 0) {
+            if (psStok.executeUpdate() == 0) {
                 throw new Exception("Stok sarana tidak mencukupi!");
+            }
+
+            // ==========================
+            // 6️⃣ UPDATE HEADER PEMINJAMAN
+            // ==========================
+            String sqlHeader =
+                "SELECT DISTINCT id_peminjaman " +
+                "FROM detail_peminjaman " +
+                "WHERE id_sarana = ?";
+
+            PreparedStatement psHeader = conn.prepareStatement(sqlHeader);
+            psHeader.setInt(1, idSaranaAktif);
+            ResultSet rsHeader = psHeader.executeQuery();
+
+            while (rsHeader.next()) {
+                updateStatusPeminjaman(conn, rsHeader.getInt("id_peminjaman"));
             }
 
             conn.commit();
 
             JOptionPane.showMessageDialog(this,
-                "Peminjaman PRIORITAS berhasil disetujui otomatis!",
+                "Auto Decision WP berhasil:\n" +
+                "✔ Hasil WP tersimpan\n" +
+                "✔ Detail & header terupdate\n" +
+                "📦 Stok disesuaikan",
                 "Sukses",
                 JOptionPane.INFORMATION_MESSAGE
             );
 
-        } catch (Exception e) {
+            tampilData();
 
+        } catch (Exception e) {
             try { if (conn != null) conn.rollback(); } catch (Exception ex) {}
 
             JOptionPane.showMessageDialog(this,
-                "Auto approve gagal:\n" + e.getMessage(),
+                "Auto decision gagal:\n" + e.getMessage(),
                 "Error",
                 JOptionPane.ERROR_MESSAGE
             );
@@ -256,55 +347,94 @@ public class HasilWP extends javax.swing.JFrame {
         }
     }
 
+    private void updateStatusPeminjaman(Connection conn, int idPeminjaman) {
+        try {
+            String sql =
+                "SELECT " +
+                "SUM(status_detail = 'pending') AS pending, " +
+                "SUM(status_detail IN ('disetujui','dipinjam')) AS aktif, " +
+                "SUM(status_detail = 'dikembalikan') AS kembali, " +
+                "COUNT(*) AS total " +
+                "FROM detail_peminjaman WHERE id_peminjaman = ?";
+
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, idPeminjaman);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+
+                int pending = rs.getInt("pending");
+                int aktif = rs.getInt("aktif");
+                int kembali = rs.getInt("kembali");
+                int total = rs.getInt("total");
+
+                String statusHeader;
+
+                if (kembali == total) {
+                    statusHeader = "selesai";
+                } else if (aktif > 0) {
+                    statusHeader = "aktif";
+                } else if (pending == total) {
+                    statusHeader = "pending";
+                } else {
+                    statusHeader = "dibatalkan";
+                }
+
+                PreparedStatement up =
+                    conn.prepareStatement(
+                        "UPDATE peminjaman SET status=? WHERE id=?");
+                up.setString(1, statusHeader);
+                up.setInt(2, idPeminjaman);
+                up.executeUpdate();
+            }
+
+        } catch (SQLException e) {
+            throw new RuntimeException(
+                "Gagal update status peminjaman", e);
+        }
+    } 
     
     private void tampilData() {
 
-       DefaultTableModel model = (DefaultTableModel) tblWP.getModel();
+        DefaultTableModel model = (DefaultTableModel) tblWP.getModel();
         model.setRowCount(0);
 
         try {
             String sql =
-                "SELECT p.id, w.nama_lengkap, s.nama_sarana, p.jumlah_dipinjam, " +
+                "SELECT p.id, w.nama_lengkap, s.nama_sarana, d.jumlah, " +
                 "p.urgensi, p.tanggal_pinjam, p.tanggal_kembali, " +
                 "w.status_pernikahan, w.kepemilikan_rumah, " +
                 "w.pekerjaan, w.penghasilan " +
-                "FROM peminjaman p " +
+                "FROM detail_peminjaman d " +
+                "JOIN peminjaman p ON d.id_peminjaman = p.id " +
                 "JOIN warga w ON p.id_warga = w.id " +
-                "JOIN sarana s ON p.id_sarana = s.id " +
-                "JOIN ( " +
-                "   SELECT id_sarana, DATE(tanggal_pinjam) tgl " +
-                "   FROM peminjaman " +
-                "   WHERE status = 'pending' " +
-                "   GROUP BY id_sarana, DATE(tanggal_pinjam) " +
-                "   HAVING COUNT(*) > 1 " +
-                ") konflik " +
-                "ON p.id_sarana = konflik.id_sarana " +
-                "AND DATE(p.tanggal_pinjam) = konflik.tgl " +
-                "WHERE p.status = 'pending'";
+                "JOIN sarana s ON d.id_sarana = s.id " +
+                "WHERE d.status_detail = 'pending' " +   // 🔥 KUNCI
+                "AND d.id_sarana = ? " +
+                "AND DATE(p.tanggal_pinjam) = ?";
 
+            PreparedStatement ps = conn.prepareStatement(sql);
+            ps.setInt(1, idSaranaAktif);
+            ps.setDate(2, tanggalPinjam);
 
+            ResultSet rs = ps.executeQuery();
 
-
-
-            Statement st = conn.createStatement();
-            ResultSet rs = st.executeQuery(sql);
-            int no = 1;
-
-           while (rs.next()) {
-                model.addRow(new Object[]{
-                    rs.getInt("id"),                 // 0
-                    rs.getString("nama_lengkap"),    // 1
-                    rs.getString("nama_sarana"),     // 2
-                    rs.getInt("jumlah_dipinjam"),    // 3
-                    rs.getString("urgensi"),         // 4
-                    rs.getString("tanggal_pinjam"),  // 5
-                    rs.getString("tanggal_kembali"), // 6
-                    rs.getString("status_pernikahan"),   // 7
-                    rs.getString("kepemilikan_rumah"),   // 8
-                    rs.getString("pekerjaan"),           // 9
-                    rs.getInt("penghasilan"),            // 10
-                    "", // 11 nilai WP
-                    ""  // 12 ranking
+            while (rs.next()) {
+                model.addRow(new Object[] {
+                    rs.getInt("id"),                 // id_peminjaman
+                    rs.getString("nama_lengkap"),
+                    rs.getString("nama_sarana"),
+                    rs.getInt("jumlah"),
+                    rs.getString("urgensi"),
+                    rs.getDate("tanggal_pinjam"),
+                    rs.getDate("tanggal_kembali"),
+                    rs.getString("status_pernikahan"),
+                    rs.getString("kepemilikan_rumah"),
+                    rs.getString("pekerjaan"),
+                    rs.getInt("penghasilan"),
+                    "", // nilai S
+                    "", // nilai V
+                    ""  // ranking
                 });
             }
 
@@ -315,8 +445,7 @@ public class HasilWP extends javax.swing.JFrame {
                 JOptionPane.ERROR_MESSAGE
             );
         }
-    }
-    
+    } 
     
     private int nilaiUrgensi(String u) {
         switch (u) {
@@ -342,7 +471,6 @@ public class HasilWP extends javax.swing.JFrame {
         }
     }
 
-    
     private int nilaiRumah(String r) {
         switch (r) {
             case "Tinggal Bareng Orang Tua": return 3;
@@ -374,13 +502,15 @@ public class HasilWP extends javax.swing.JFrame {
         return 1;
     }
 
+
     
     private void hitungWP() {
 
         int rowCount = tblWP.getRowCount();
+        if (rowCount == 0) return;
 
-        double[] nilaiWP = new double[rowCount];
-        double totalWP = 0;
+        double[] nilaiS = new double[rowCount];
+        double totalS = 0;
 
         double w1 = 0.40; // urgensi
         double w2 = 0.10; // status
@@ -390,6 +520,7 @@ public class HasilWP extends javax.swing.JFrame {
 
         for (int i = 0; i < rowCount; i++) {
 
+            // ✅ AMBIL STRING, BUKAN PARSE INT
             String urgensi   = tblWP.getValueAt(i, 4).toString();
             String status    = tblWP.getValueAt(i, 7).toString();
             String rumah     = tblWP.getValueAt(i, 8).toString();
@@ -398,13 +529,14 @@ public class HasilWP extends javax.swing.JFrame {
                 tblWP.getValueAt(i, 10).toString()
             );
 
+            // ✅ KONVERSI KE NILAI WP
             int c1 = nilaiUrgensi(urgensi);
             int c2 = nilaiStatus(status);
             int c3 = nilaiRumah(rumah);
             int c4 = nilaiPekerjaan(pekerjaan);
             int c5 = nilaiPenghasilan(penghasilan);
 
-            // RUMUS WP
+            // ✅ RUMUS WP
             double S =
                 Math.pow(c1, w1) *
                 Math.pow(c2, w2) *
@@ -412,42 +544,47 @@ public class HasilWP extends javax.swing.JFrame {
                 Math.pow(c4, w4) *
                 Math.pow(c5, w5);
 
-            nilaiWP[i] = S;
-            totalWP += S;
+            nilaiS[i] = S;
+            totalS += S;
 
-            // tampilkan nilai S di table
+            // tampilkan nilai S
             tblWP.setValueAt(String.format("%.5f", S), i, 11);
         }
 
-        // normalisasi + ranking + sorting
-        beriRanking(nilaiWP, totalWP);
-    }
+        // normalisasi + ranking
+        beriRanking(nilaiS, totalS);
+    } // copas aja
+
 
 
     private void beriRanking(double[] wp, double total) {
         int n = wp.length;
+        int colCount = tblWP.getColumnCount();
+
         Double[][] data = new Double[n][2];
 
+        // hitung nilai V
         for (int i = 0; i < n; i++) {
             double v = wp[i] / total;
-            data[i][0] = (double) i; // index baris
+            data[i][0] = (double) i; 
             data[i][1] = v;
 
-            tblWP.setValueAt(String.format("%.5f", v), i, 11); // nilai V
+            tblWP.setValueAt(String.format("%.5f", v), i, 12); 
         }
 
-        // SORT DESC (nilai terbesar di atas)
         Arrays.sort(data, (a, b) -> Double.compare(b[1], a[1]));
 
         DefaultTableModel model = (DefaultTableModel) tblWP.getModel();
-        Object[][] temp = new Object[n][model.getColumnCount()];
+        Object[][] temp = new Object[n][colCount];
 
         for (int i = 0; i < n; i++) {
             int row = data[i][0].intValue();
-            for (int j = 0; j < model.getColumnCount(); j++) {
+
+            for (int j = 0; j < colCount; j++) {
                 temp[i][j] = model.getValueAt(row, j);
             }
-            temp[i][12] = i + 1; // ranking
+
+            temp[i][colCount - 1] = i + 1;
         }
 
         model.setRowCount(0);
@@ -455,35 +592,9 @@ public class HasilWP extends javax.swing.JFrame {
             model.addRow(row);
         }
     }
-
-    
-    private void rankingWP(int baris) {
-
-        Double[] nilai = new Double[baris];
-        Integer[] index = new Integer[baris];
-
-        // Ambil nilai WP dari tabel
-        for (int i = 0; i < baris; i++) {
-            nilai[i] = Double.parseDouble(
-                tblWP.getValueAt(i, 9).toString() // kolom nilai WP
-            );
-            index[i] = i;
-        }
-
-        // Urutkan dari terbesar ke terkecil
-        Arrays.sort(index, (a, b) -> Double.compare(nilai[b], nilai[a]));
-
-        // Simpan ranking ke tabel
-        for (int i = 0; i < baris; i++) {
-            tblWP.setValueAt(i + 1, index[i], 10); // kolom ranking
-        }
-    }
-
-
-
     
 
-    
+   
 
 
     

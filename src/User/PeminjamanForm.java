@@ -24,9 +24,8 @@ public class PeminjamanForm extends javax.swing.JFrame {
 
 
     public PeminjamanForm() {
-        initComponents(); // ⬅️ WAJIB PALING AWAL
+        initComponents();
 
-        // === WINDOW LISTENER DITARUH DI SINI ===
         addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosing(java.awt.event.WindowEvent e) {
@@ -39,11 +38,16 @@ public class PeminjamanForm extends javax.swing.JFrame {
                 }
             }
         });
+        
+        DefaultTableModel model = new DefaultTableModel(
+            new Object[]{"ID Barang", "Nama Barang", "Jumlah"},
+            0
+        );
+        tblKeranjang.setModel(model);
 
         setLocationRelativeTo(null);
         setTitle("Form Pengajuan Peminjaman Sarana RT");
 
-        // ===== CEK SESSION LOGIN =====
         UserSession session = UserSession.getInstance();
         if (session.getIdWarga() <= 0) {
             JOptionPane.showMessageDialog(this,
@@ -108,45 +112,47 @@ public class PeminjamanForm extends javax.swing.JFrame {
         jButton4 = new javax.swing.JButton();
         cmbKeperluan = new javax.swing.JComboBox<>();
         jScrollPane1 = new javax.swing.JScrollPane();
-        jTable1 = new javax.swing.JTable();
+        tblKeranjang = new javax.swing.JTable();
+        jButton2 = new javax.swing.JButton();
+        jButton5 = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         getContentPane().setLayout(new org.netbeans.lib.awtextra.AbsoluteLayout());
 
         jLabel1.setFont(new java.awt.Font("Dubai", 0, 24)); // NOI18N
         jLabel1.setText("Form Peminjaman");
-        getContentPane().add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(150, 20, -1, -1));
+        getContentPane().add(jLabel1, new org.netbeans.lib.awtextra.AbsoluteConstraints(120, 40, -1, -1));
 
         jLabel2.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
         jLabel2.setText("Peminjam");
-        getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 110, -1, -1));
+        getContentPane().add(jLabel2, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 130, -1, -1));
 
         jLabel3.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
         jLabel3.setText("Barang");
-        getContentPane().add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 150, -1, -1));
+        getContentPane().add(jLabel3, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 170, -1, -1));
 
         jLabel4.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
         jLabel4.setText("Quantity");
-        getContentPane().add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 190, -1, -1));
+        getContentPane().add(jLabel4, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 210, -1, -1));
 
         jLabel5.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
         jLabel5.setText("Pinjam Tanggal");
-        getContentPane().add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 260, -1, -1));
+        getContentPane().add(jLabel5, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 280, -1, -1));
 
         jLabel6.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
         jLabel6.setText("Sampai Tanggal");
-        getContentPane().add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 300, -1, -1));
-        getContentPane().add(txtNamaWarga, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 100, 200, -1));
+        getContentPane().add(jLabel6, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 320, -1, -1));
+        getContentPane().add(txtNamaWarga, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 120, 200, -1));
 
         cmbBarang.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 cmbBarangActionPerformed(evt);
             }
         });
-        getContentPane().add(cmbBarang, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 140, 200, -1));
-        getContentPane().add(txtQuantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 180, 200, -1));
-        getContentPane().add(tglBalikin, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 300, 200, -1));
-        getContentPane().add(tglPinjam, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 260, 200, -1));
+        getContentPane().add(cmbBarang, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 160, 200, -1));
+        getContentPane().add(txtQuantity, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 200, 200, -1));
+        getContentPane().add(tglBalikin, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 320, 200, -1));
+        getContentPane().add(tglPinjam, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 280, 200, -1));
 
         jButton1.setBackground(new java.awt.Color(51, 102, 255));
         jButton1.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
@@ -157,11 +163,11 @@ public class PeminjamanForm extends javax.swing.JFrame {
                 jButton1ActionPerformed(evt);
             }
         });
-        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 360, -1, -1));
+        getContentPane().add(jButton1, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 370, -1, -1));
 
         jLabel7.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
         jLabel7.setText("Keperluan");
-        getContentPane().add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(90, 230, -1, -1));
+        getContentPane().add(jLabel7, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 250, -1, -1));
 
         jButton4.setBackground(new java.awt.Color(255, 255, 0));
         jButton4.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
@@ -171,12 +177,12 @@ public class PeminjamanForm extends javax.swing.JFrame {
                 jButton4ActionPerformed(evt);
             }
         });
-        getContentPane().add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(110, 360, 99, -1));
+        getContentPane().add(jButton4, new org.netbeans.lib.awtextra.AbsoluteConstraints(50, 420, 150, -1));
 
         cmbKeperluan.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Pernikahan", "Arisan", "Pengajian", "Kematian", "Sunatan", "Acara Pribadi" }));
-        getContentPane().add(cmbKeperluan, new org.netbeans.lib.awtextra.AbsoluteConstraints(220, 220, 200, -1));
+        getContentPane().add(cmbKeperluan, new org.netbeans.lib.awtextra.AbsoluteConstraints(180, 240, 200, -1));
 
-        jTable1.setModel(new javax.swing.table.DefaultTableModel(
+        tblKeranjang.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null},
                 {null, null, null, null},
@@ -187,9 +193,31 @@ public class PeminjamanForm extends javax.swing.JFrame {
                 "Title 1", "Title 2", "Title 3", "Title 4"
             }
         ));
-        jScrollPane1.setViewportView(jTable1);
+        jScrollPane1.setViewportView(tblKeranjang);
 
-        getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(450, 10, 440, -1));
+        getContentPane().add(jScrollPane1, new org.netbeans.lib.awtextra.AbsoluteConstraints(410, 30, 440, -1));
+
+        jButton2.setBackground(new java.awt.Color(51, 102, 255));
+        jButton2.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
+        jButton2.setForeground(new java.awt.Color(255, 255, 255));
+        jButton2.setText("Tambah Barang");
+        jButton2.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton2ActionPerformed(evt);
+            }
+        });
+        getContentPane().add(jButton2, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 370, 170, -1));
+
+        jButton5.setBackground(new java.awt.Color(255, 0, 0));
+        jButton5.setFont(new java.awt.Font("Serif", 0, 14)); // NOI18N
+        jButton5.setForeground(new java.awt.Color(255, 255, 255));
+        jButton5.setText("Hapus");
+        jButton5.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton5ActionPerformed(evt);
+            }
+        });
+        getContentPane().add(jButton5, new org.netbeans.lib.awtextra.AbsoluteConstraints(210, 420, 170, -1));
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
@@ -205,123 +233,220 @@ public class PeminjamanForm extends javax.swing.JFrame {
         new HomeFormUser().setVisible(true);
         this.dispose();
     }//GEN-LAST:event_jButton4ActionPerformed
+
+    private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+        BarangItem barang = (BarangItem) cmbBarang.getSelectedItem();
+
+        if (barang == null || txtQuantity.getText().isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Barang & jumlah wajib diisi!");
+            return;
+        }
+
+        int jumlah = Integer.parseInt(txtQuantity.getText());
+
+        DefaultTableModel model =
+        (DefaultTableModel) tblKeranjang.getModel();
+
+        model.addRow(new Object[]{
+            barang.getId(),
+            barang.getNama(),
+            jumlah
+        });
+
+        txtQuantity.setText("");
+    }//GEN-LAST:event_jButton2ActionPerformed
+
+    private void jButton5ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton5ActionPerformed
+        int row = tblKeranjang.getSelectedRow();
+        if (row == -1) {
+            JOptionPane.showMessageDialog(this, "Pilih barang yang mau dihapus!");
+            return;
+        }
+
+        DefaultTableModel model =
+            (DefaultTableModel) tblKeranjang.getModel();
+        model.removeRow(row);
+    }//GEN-LAST:event_jButton5ActionPerformed
     
     
     
     private boolean ajukanPeminjaman() {
-        if (cmbBarang.getItemCount() == 0) {
-            JOptionPane.showMessageDialog(this, "Tidak ada barang tersedia!");
-            return false;
-        }
+        DefaultTableModel model =
+            (DefaultTableModel) tblKeranjang.getModel();
 
-        Barang barang = (Barang) cmbBarang.getSelectedItem();
-
-        if (barang == null) {
-            JOptionPane.showMessageDialog(this, "Silakan pilih barang!");
-            return false;
-        }
-
-        int idBarang = barang.id;
-        int stokTersedia = barang.stok;
-
-
-        String qtyText = txtQuantity.getText().trim();
-        if (qtyText.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Masukkan jumlah yang ingin dipinjam!");
-            return false;
-        }
-        int jumlah;
-        try {
-            jumlah = Integer.parseInt(qtyText);
-            if (jumlah <= 0) throw new Exception();
-        } catch (Exception e) {
-            JOptionPane.showMessageDialog(this, "Jumlah harus angka positif!");
+        if (model.getRowCount() == 0) {
+            JOptionPane.showMessageDialog(this,
+                "Keranjang masih kosong!");
             return false;
         }
 
         Date datePinjam = tglPinjam.getDate();
         Date dateKembali = tglBalikin.getDate();
+
         if (datePinjam == null || dateKembali == null) {
-            JOptionPane.showMessageDialog(this, "Pilih tanggal pinjam dan kembali!");
+            JOptionPane.showMessageDialog(this,
+                "Pilih tanggal pinjam dan kembali!");
             return false;
         }
+
         if (dateKembali.before(datePinjam)) {
-            JOptionPane.showMessageDialog(this, "Tanggal kembali tidak boleh sebelum tanggal pinjam!");
+            JOptionPane.showMessageDialog(this,
+                "Tanggal kembali tidak boleh sebelum tanggal pinjam!");
             return false;
         }
 
-        String keperluan = cmbKeperluan.getSelectedItem().toString();
-
-        if (keperluan.isEmpty()) keperluan = "Acara RT / Hajatan";
-
-        Connection conn = Koneksi.getConnection();
-        try {
-            // Cek stok
-            String cek = "SELECT jumlah_tersedia FROM sarana WHERE id = ?";
-            PreparedStatement psCek = conn.prepareStatement(cek);
-            psCek.setInt(1, idBarang);
-            ResultSet rs = psCek.executeQuery();
-            if (rs.next() && rs.getInt("jumlah_tersedia") < jumlah) {
-                JOptionPane.showMessageDialog(this, "Stok tidak cukup! Tersedia hanya " + rs.getInt("jumlah_tersedia"));
-                return false;
-            }
-
-            // Simpan pengajuan
-            String sql = "INSERT INTO peminjaman (id_warga, id_sarana, jumlah_dipinjam, tanggal_pinjam, tanggal_kembali, urgensi, status) VALUES (?, ?, ?, ?, ?, ?, 'pending')";
-            PreparedStatement ps = conn.prepareStatement(sql);
-            ps.setInt(1, idWargaLogin);
-            ps.setInt(2, idBarang);
-            ps.setInt(3, jumlah);
-            ps.setDate(4, new java.sql.Date(datePinjam.getTime()));
-            ps.setDate(5, new java.sql.Date(dateKembali.getTime()));
-            ps.setString(6, keperluan);
-
-            int row = ps.executeUpdate();
-            if (row > 0) {
-                JOptionPane.showMessageDialog(this, 
-                    "Pengajuan berhasil dikirim!\nMenunggu persetujuan Pak RT.", 
-                    "Sukses", JOptionPane.INFORMATION_MESSAGE);
-                this.dispose();
-                return true;
-            }
-        } catch (SQLException e) {
-            e.printStackTrace();
-            JOptionPane.showMessageDialog(this, "Gagal mengajukan: " + e.getMessage());
+        // ✅ AMAN DARI NULL
+        String keperluan = "Acara RT / Hajatan";
+        if (cmbKeperluan.getSelectedItem() != null) {
+            keperluan = cmbKeperluan.getSelectedItem().toString();
         }
+
+        Connection conn = null;
+
+        try {
+            conn = Koneksi.getConnection();
+            conn.setAutoCommit(false);
+
+            // =========================
+            // 1️⃣ INSERT HEADER
+            // =========================
+            String sqlHeader =
+                "INSERT INTO peminjaman " +
+                "(id_warga, tanggal_pinjam, tanggal_kembali, urgensi, status) " +
+                "VALUES (?, ?, ?, ?, 'pending')";
+
+            PreparedStatement psHeader =
+                conn.prepareStatement(sqlHeader,
+                    Statement.RETURN_GENERATED_KEYS);
+
+            psHeader.setInt(1, idWargaLogin);
+            psHeader.setDate(2, new java.sql.Date(datePinjam.getTime()));
+            psHeader.setDate(3, new java.sql.Date(dateKembali.getTime()));
+            psHeader.setString(4, keperluan);
+            psHeader.executeUpdate();
+
+            ResultSet rsKey = psHeader.getGeneratedKeys();
+            if (!rsKey.next()) {
+                throw new Exception("Gagal mendapatkan ID peminjaman!");
+            }
+
+            int idPeminjaman = rsKey.getInt(1);
+
+            // =========================
+            // 2️⃣ INSERT DETAIL
+            // =========================
+            String sqlDetail =
+                "INSERT INTO detail_peminjaman " +
+                "(id_peminjaman, id_sarana, jumlah, status_detail) " +
+                "VALUES (?, ?, ?, 'pending')";
+
+            PreparedStatement psDetail =
+                conn.prepareStatement(sqlDetail);
+
+            for (int i = 0; i < model.getRowCount(); i++) {
+
+                int idSarana =
+                    Integer.parseInt(model.getValueAt(i, 0).toString());
+                int jumlah =
+                    Integer.parseInt(model.getValueAt(i, 2).toString());
+
+                // 🔍 CEK STOK
+                String cekStok =
+                    "SELECT jumlah_tersedia FROM sarana WHERE id=?";
+                PreparedStatement psCek =
+                    conn.prepareStatement(cekStok);
+                psCek.setInt(1, idSarana);
+                ResultSet rs = psCek.executeQuery();
+
+                if (rs.next() && rs.getInt(1) < jumlah) {
+                    throw new Exception(
+                        "Stok tidak cukup untuk barang ID: " + idSarana);
+                }
+
+                psDetail.setInt(1, idPeminjaman);
+                psDetail.setInt(2, idSarana);
+                psDetail.setInt(3, jumlah);
+                psDetail.executeUpdate();
+            }
+
+            conn.commit();
+
+            JOptionPane.showMessageDialog(this,
+                "Pengajuan peminjaman berhasil dikirim!\n" +
+                "Menunggu persetujuan Pak RT.",
+                "Sukses",
+                JOptionPane.INFORMATION_MESSAGE
+            );
+
+            model.setRowCount(0);
+            resetForm();
+
+            return true;
+
+        } catch (Exception e) {
+
+            try { if (conn != null) conn.rollback(); } catch (Exception ex) {}
+
+            JOptionPane.showMessageDialog(this,
+                "Gagal mengajukan peminjaman:\n" + e.getMessage(),
+                "Error",
+                JOptionPane.ERROR_MESSAGE
+            );
+
+        } finally {
+            try { if (conn != null) conn.setAutoCommit(true); } catch (Exception e) {}
+        }
+
         return false;
     }
     
     private void loadBarangComboBox() {
-        String sql = "SELECT id, nama_sarana, jumlah_tersedia " +
-                     "FROM sarana WHERE jumlah_tersedia > 0 " +
-                     "ORDER BY nama_sarana";
+        String sql =
+            "SELECT id, nama_sarana, jumlah_tersedia " +
+            "FROM sarana WHERE jumlah_tersedia > 0 " +
+            "ORDER BY nama_sarana";
 
         try (PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
             cmbBarang.removeAllItems();
 
-           while (rs.next()) {
+            while (rs.next()) {
                 cmbBarang.addItem(
-                    new Barang(
+                    new BarangItem(
                         rs.getInt("id"),
-                        rs.getString("nama_sarana"),
-                        rs.getInt("jumlah_tersedia")
+                        rs.getString("nama_sarana")
                     )
                 );
             }
 
-
             if (cmbBarang.getItemCount() == 0) {
-                JOptionPane.showMessageDialog(this, "Tidak ada barang tersedia!");
+                JOptionPane.showMessageDialog(this,
+                    "Tidak ada barang tersedia!");
             }
 
-        }catch (SQLException e) {
-            JOptionPane.showMessageDialog(this,
-                "Gagal memuat data barang:\n" + e.getMessage(),
-                "Error", JOptionPane.ERROR_MESSAGE);
-            e.printStackTrace();
+        } catch (SQLException e) {
+            JOptionPane.showMessageDialog(
+            this,
+            "Gagal memuat data barang:\n" + e.getMessage(),
+            "Error",
+            JOptionPane.ERROR_MESSAGE
+            );
         }
+    }
+    
+    private void resetForm() {
+    // Kosongkan keranjang
+        DefaultTableModel model =
+            (DefaultTableModel) tblKeranjang.getModel();
+        model.setRowCount(0);
+
+        // Reset input
+        cmbBarang.setSelectedIndex(-1);
+        txtQuantity.setText("");
+        tglPinjam.setDate(null);
+        tglBalikin.setDate(null);
+        cmbKeperluan.setSelectedIndex(0);
     }
 
     public static void main(String args[]) {
@@ -329,10 +454,12 @@ public class PeminjamanForm extends javax.swing.JFrame {
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
-    private javax.swing.JComboBox<Barang> cmbBarang;
+    private javax.swing.JComboBox<BarangItem> cmbBarang;
     private javax.swing.JComboBox<String> cmbKeperluan;
     private javax.swing.JButton jButton1;
+    private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton4;
+    private javax.swing.JButton jButton5;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
@@ -341,7 +468,7 @@ public class PeminjamanForm extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JScrollPane jScrollPane1;
-    private javax.swing.JTable jTable1;
+    private javax.swing.JTable tblKeranjang;
     private com.toedter.calendar.JDateChooser tglBalikin;
     private com.toedter.calendar.JDateChooser tglPinjam;
     private javax.swing.JTextField txtNamaWarga;
@@ -349,20 +476,21 @@ public class PeminjamanForm extends javax.swing.JFrame {
     // End of variables declaration//GEN-END:variables
 }
 
-class Barang {
-    int id;
-    String nama;
-    int stok;
+class BarangItem {
+    private int id;
+    private String nama;
 
-    Barang(int id, String nama, int stok) {
+    public BarangItem(int id, String nama) {
         this.id = id;
         this.nama = nama;
-        this.stok = stok;
     }
+
+    public int getId() { return id; }
+    public String getNama() { return nama; }
 
     @Override
     public String toString() {
-        return nama;
+        return nama; // tampil di ComboBox
     }
 }
 
